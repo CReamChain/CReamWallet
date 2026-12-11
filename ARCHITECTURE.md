@@ -31,7 +31,7 @@ The wallet must not:
 - treat a node's CA authorization as a user's account authorization;
 - bypass manifest, TLS, signature or chain validation performed by CReamChainCLI.
 
-During joint development, Cargo builds the CReamChainCLI Rust library from the sibling checkout. The first screen sends `GET /v1/status` on a background thread over TLS 1.3 to the Docker observer on `127.0.0.1:7443`. Wallet verifies the server certificate and its `node3` name using the devnet public CA certificate. The HTTP listener accepts clients without a certificate. The separate node-to-node listener uses mTLS. The status is the observer's report. Independent chain verification and endpoint discovery are later milestones.
+During joint development, Cargo builds the CReamChainCLI Rust library from the sibling checkout. The first screen sends `GET /v1/status` on a background thread over TLS 1.3 to the Docker observer on `127.0.0.1:7443`. Wallet verifies the server certificate and its `node3` name using the devnet public CA certificate. The HTTP listener accepts clients without a certificate. The separate node-to-node listener uses mTLS. The block view uses `GET /v1/blocks` and follows `next_start`. It requires each page to have the expected range and cursor and restarts on demand if the reported manifest, revocations or tip change between pages. The status and blocks are the observer's report. Independent chain verification and endpoint discovery are later milestones.
 
 ## Key management boundary
 
