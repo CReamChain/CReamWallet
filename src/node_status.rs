@@ -1,5 +1,7 @@
 use std::{env, fmt::Write, fs::File, io::Read, net::SocketAddr, path::PathBuf};
 
+mod observers;
+
 use creamchain_cli::{https_status, network::NetResponse, NetworkManifest};
 
 const DEVNET_STATUS_ADDRESS: &str = "127.0.0.1:7443";
@@ -64,17 +66,21 @@ impl VerifiedBlocks {
         }
         let manifest = NetworkManifest::from_json(contents.trim_start_matches('\u{feff}'))
             .map_err(|error| format!("Invalid local devnet manifest: {error}"))?;
-        let chain = https_status::fetch_verified_chain(
-            devnet_address(),
-            DEVNET_TLS_NAME,
-            &devnet_file("devnet-ca.pem")?,
-            &manifest,
-        )
-        .map_err(|error| error.to_string())?;
+        let profile = path.parent().expect("devnet file has a profile directory");
+        let chain = match observers::load(profile)? {
+            Some(observers) => observers::fetch_matching(observers, &manifest)?,
+            None => https_status::fetch_verified_chain(
+                devnet_address(),
+                DEVNET_TLS_NAME,
+                &devnet_file("devnet-ca.pem")?,
+                &manifest,
+            )
+            .map_err(|error| error.to_string())?,
+        };
         if let Some(previous) = previous {
             chain.check_update_from(&previous.0)?;
         }
-        chain.save_checkpoint(path.parent().expect("devnet file has a profile directory"))?;
+        chain.save_checkpoint(profile)?;
         Ok(Self(chain))
     }
 
