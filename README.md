@@ -38,3 +38,7 @@ CReamWallet - будущая UI-оболочка для CReamChain.
 Wallet 0.1.0 использует API чтения и проверки истории из CReamChainCLI `33dff9d` (PR #24). Эта ревизия содержит API, добавленный после тега `v0.1.1`.
 
 Для обновления выбери совместимую ревизию CReamChainCLI, замени `rev` в `Cargo.toml` и обнови запись командой `cargo update -p creamchain_cli`. Проверь `Cargo.lock` и выполни `cargo build --locked`, `cargo test --locked` и `cargo clippy --locked --all-targets --all-features -- -D warnings` на Windows. Сохраняй изменения `Cargo.toml` и `Cargo.lock` в одном коммите.
+
+### Проверка контрольной точки на Windows
+
+В интерактивном сеансе Windows собери Wallet командой `cargo build --locked`, затем запусти `powershell -NoProfile -File .\tests\wallet-checkpoint.ps1`. Нужен работающий HTTPS-наблюдатель devnet на `127.0.0.1:7443` и настроенные `devnet-ca.pem` и `devnet-manifest.json`. Не меняй вершину цепи или список отзывов во время прогона. Скрипт копирует публичные файлы во временный профиль, проверяет принятие истории после перезапуска и отказ при конфликте с контрольной точкой.
