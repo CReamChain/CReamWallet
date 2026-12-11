@@ -15,12 +15,12 @@ enum View {
 
 enum Response {
     Status(String),
-    Blocks(Box<node_status::BlockPage>),
+    Blocks(Arc<node_status::VerifiedBlocks>),
 }
 
 #[derive(Default)]
 struct BlockNavigation {
-    snapshot: Option<node_status::ChainSnapshot>,
+    blocks: Option<Arc<node_status::VerifiedBlocks>>,
     next: Option<usize>,
 }
 
@@ -66,51 +66,71 @@ fn load_view(window: &AppWindow, navigation: Arc<Mutex<BlockNavigation>>, view: 
     if window.get_loading() {
         return;
     }
-    if matches!(view, View::Status | View::Blocks(0)) {
-        *navigation.lock().unwrap() = BlockNavigation::default();
-        window.set_can_advance(false);
+    let mut current = navigation.lock().unwrap();
+    if let View::Blocks(start) = view {
+        if start > 0 {
+            if let Some(text) = current.show_page(start) {
+                window.set_can_advance(current.next.is_some());
+                window.set_result(text.into());
+            }
+            return;
+        }
     }
-    window.set_blocks_mode(matches!(view, View::Blocks(_)));
+    let blocks_mode = matches!(view, View::Blocks(_));
+    let cached = if blocks_mode {
+        current.show_page(0)
+    } else {
+        None
+    };
+    window.set_can_advance(blocks_mode && current.next.is_some());
+    let previous = current.blocks.clone();
+    drop(current);
+    window.set_blocks_mode(blocks_mode);
     window.set_loading(true);
-    window.set_result("".into());
+    window.set_update_error("".into());
+    window.set_result(cached.unwrap_or_default().into());
     let weak_window = window.as_weak();
     let worker = std::thread::Builder::new().spawn(move || {
         let result = match view {
             View::Status => node_status::read().map(Response::Status),
-            View::Blocks(start) => node_status::read_blocks(start)
-                .map(Box::new)
+            View::Blocks(_) => node_status::VerifiedBlocks::fetch(previous.as_deref())
+                .map(Arc::new)
                 .map(Response::Blocks),
         };
         let _ = weak_window.upgrade_in_event_loop(move |window| {
             let mut navigation = navigation.lock().unwrap();
             let message = match result {
-                Ok(Response::Status(text)) => text,
-                Ok(Response::Blocks(page)) => navigation.apply_page(*page),
-                Err(error) => format!("Could not read devnet data\n{error}"),
+                Ok(Response::Status(text)) => Ok(text),
+                Ok(Response::Blocks(blocks)) => Ok(navigation.install(blocks)),
+                Err(error) => Err(error),
             };
-            window.set_can_advance(navigation.next.is_some());
-            window.set_result(message.into());
+            match message {
+                Ok(text) => window.set_result(text.into()),
+                Err(error) => {
+                    window.set_update_error(format!("Could not update devnet data. {error}").into())
+                }
+            }
+            window.set_can_advance(blocks_mode && navigation.next.is_some());
             window.set_loading(false);
         });
     });
     if let Err(error) = worker {
-        window.set_result(format!("Could not start network reader\n{error}").into());
+        window.set_update_error(format!("Could not start network reader. {error}").into());
         window.set_loading(false);
     }
 }
 
 impl BlockNavigation {
-    fn apply_page(&mut self, page: node_status::BlockPage) -> String {
-        if self
-            .snapshot
-            .as_ref()
-            .is_some_and(|snapshot| snapshot != &page.snapshot)
-        {
-            *self = Self::default();
-            return "The observer's chain changed. Refresh to start from the first page.".into();
-        }
-        self.snapshot = Some(page.snapshot);
-        self.next = page.next;
-        page.text
+    fn install(&mut self, blocks: Arc<node_status::VerifiedBlocks>) -> String {
+        let (text, next) = blocks.page(0);
+        self.next = next;
+        self.blocks = Some(blocks);
+        text
+    }
+
+    fn show_page(&mut self, start: usize) -> Option<String> {
+        let (text, next) = self.blocks.as_ref()?.page(start);
+        self.next = next;
+        Some(text)
     }
 }

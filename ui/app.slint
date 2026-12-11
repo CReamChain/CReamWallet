@@ -9,6 +9,7 @@ export component AppWindow inherits Window {
 
     in property <bool> loading;
     in property <string> result;
+    in property <string> update-error;
     in property <bool> blocks-mode;
     in property <bool> can-advance;
     callback refresh();
@@ -51,6 +52,11 @@ export component AppWindow inherits Window {
                 text: "Close";
                 clicked => { root.close(); }
             }
+        }
+
+        if root.update-error != "" : Text {
+            text: root.update-error;
+            wrap: word-wrap;
         }
 
         TextEdit {
