@@ -1003,6 +1003,7 @@ dependencies = [
 [[package]]
 name = "creamchain_cli"
 version = "0.1.1"
+source = "git+https://github.com/CReamChain/CReamChainCLI.git?rev=33dff9df86faa4217e1fb7019b0adec964600bfe#33dff9df86faa4217e1fb7019b0adec964600bfe"
 dependencies = [
  "clap",
  "ed25519-dalek",
