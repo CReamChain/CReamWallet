@@ -1,0 +1,35 @@
+import { Button, VerticalBox } from "std-widgets.slint";
+
+export component AppWindow inherits Window {
+    title: "CReamWallet";
+    preferred-width: 760px;
+    preferred-height: 480px;
+    background: #f4f6f8;
+
+    VerticalBox {
+        padding: 32px;
+        spacing: 16px;
+
+        Text {
+            text: "CReamWallet";
+            font-size: 32px;
+            color: #18212b;
+        }
+
+        Text {
+            text: "CReamChain desktop wallet scaffold";
+            font-size: 18px;
+            color: #4d5b6a;
+        }
+
+        Text {
+            text: "Read-only prototype. Node connection and account operations are not enabled yet.";
+            color: #4d5b6a;
+        }
+
+        Button {
+            text: "Close";
+            clicked => { root.close(); }
+        }
+    }
+}

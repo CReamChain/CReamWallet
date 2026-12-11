@@ -15,7 +15,9 @@ CReamWallet - будущая UI-оболочка для CReamChain.
 
 Выбранный UI-стек: **Slint + Rust**. Первый этап остаётся desktop-first; web frontend и Tauri в текущий scope не входят.
 
-В 0.1.1 ещё не реализованы:
+Минимальный UI-каркас находится в `ui/app.slint`, а Rust entrypoint - в `src/main.rs`.
+
+В 0.1.0 каркас запускается, но ещё не реализованы:
 
 - account state и балансы;
 - переводы, nonce, replay и double-spend правила в runtime;
