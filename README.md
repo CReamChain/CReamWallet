@@ -15,7 +15,7 @@ CReamWallet - будущая UI-оболочка для CReamChain.
 
 1. Запусти Docker-стенд CReamChainCLI с `serve-status` на наблюдателе.
 2. Скопируй публичный сертификат транспортного CA этого devnet в `%LOCALAPPDATA%\CReamWallet\devnet-ca.pem`. Клиентский сертификат и приватный ключ Wallet не требуются.
-3. Запусти `creamchain-wallet.exe` или `cargo run --locked`. Для совместной разработки Cargo берёт CReamChainCLI из соседнего репозитория `../CReamChainCLI` с реализацией HTTPS API.
+3. Запусти `creamchain-wallet.exe` или `cargo run --locked` из checkout CReamWallet. При первой сборке Cargo загружает закреплённую Git-ревизию CReamChainCLI.
 
 При запуске Wallet показывает адрес наблюдателя, его роль, высоту, хеш последнего блока, размер mempool и число пиров. Кнопка **Refresh** повторяет сетевой запрос.
 
@@ -35,4 +35,6 @@ CReamWallet - будущая UI-оболочка для CReamChain.
 
 ## Development
 
-Стек UI, модель интеграции с нодой, поддерживаемые платформы и правила хранения пользовательских ключей будут зафиксированы до начала реализации.
+Wallet 0.1.0 использует API чтения и проверки истории из CReamChainCLI `33dff9d` (PR #24). Эта ревизия содержит API, добавленный после тега `v0.1.1`.
+
+Для обновления выбери совместимую ревизию CReamChainCLI, замени `rev` в `Cargo.toml` и обнови запись командой `cargo update -p creamchain_cli`. Проверь `Cargo.lock` и выполни `cargo build --locked`, `cargo test --locked` и `cargo clippy --locked --all-targets --all-features -- -D warnings` на Windows. Сохраняй изменения `Cargo.toml` и `Cargo.lock` в одном коммите.
