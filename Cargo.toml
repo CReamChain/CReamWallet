@@ -1,0 +1,13 @@
+[package]
+name = "creamchain-wallet"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Desktop wallet UI for CReamChain"
+
+[dependencies]
+creamchain_cli = { path = "../CReamChainCLI" }
+slint = "1.13"
+
+[build-dependencies]
+slint-build = "1.13"

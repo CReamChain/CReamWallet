@@ -1,0 +1,68 @@
+import { Button, HorizontalBox, TextEdit, VerticalBox } from "std-widgets.slint";
+
+export component AppWindow inherits Window {
+    title: "CReamWallet";
+    preferred-width: 760px;
+    preferred-height: 480px;
+    min-width: 420px;
+    min-height: 360px;
+
+    in property <bool> loading;
+    in property <string> result;
+    in property <string> update-error;
+    in property <bool> blocks-mode;
+    in property <bool> can-advance;
+    callback refresh();
+    callback show-blocks();
+    callback show-status();
+    callback next-page();
+
+    VerticalBox {
+        padding: 24px;
+        spacing: 12px;
+
+        Text {
+            text: root.blocks-mode ? "Chain blocks" : "Node status";
+            font-size: 28px;
+        }
+
+        Text { text: "Local Docker devnet"; }
+
+        HorizontalBox {
+            spacing: 8px;
+            Button {
+                text: root.loading ? "Connecting…" : "Refresh";
+                enabled: !root.loading;
+                clicked => { root.refresh(); }
+            }
+            Button {
+                text: root.blocks-mode ? "Node status" : "View blocks";
+                enabled: !root.loading;
+                clicked => {
+                    if root.blocks-mode { root.show-status(); }
+                    else { root.show-blocks(); }
+                }
+            }
+            if root.blocks-mode : Button {
+                text: "Next page";
+                enabled: !root.loading && root.can-advance;
+                clicked => { root.next-page(); }
+            }
+            Button {
+                text: "Close";
+                clicked => { root.close(); }
+            }
+        }
+
+        if root.update-error != "" : Text {
+            text: root.update-error;
+            wrap: word-wrap;
+        }
+
+        TextEdit {
+            vertical-stretch: 1;
+            read-only: true;
+            text: root.result;
+        }
+    }
+}
