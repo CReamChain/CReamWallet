@@ -6,6 +6,7 @@ license = "MIT"
 description = "Desktop wallet UI for CReamChain"
 
 [dependencies]
+creamchain_cli = { path = "../CReamChainCLI" }
 slint = "1.13"
 
 [build-dependencies]

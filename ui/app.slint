@@ -1,35 +1,44 @@
-import { Button, VerticalBox } from "std-widgets.slint";
+import { Button, HorizontalBox, TextEdit, VerticalBox } from "std-widgets.slint";
 
 export component AppWindow inherits Window {
     title: "CReamWallet";
     preferred-width: 760px;
     preferred-height: 480px;
-    background: #f4f6f8;
+    min-width: 420px;
+    min-height: 360px;
+
+    in property <bool> loading;
+    in property <string> result;
+    callback refresh();
 
     VerticalBox {
-        padding: 32px;
-        spacing: 16px;
+        padding: 24px;
+        spacing: 12px;
 
         Text {
-            text: "CReamWallet";
-            font-size: 32px;
-            color: #18212b;
+            text: "Node status";
+            font-size: 28px;
         }
 
-        Text {
-            text: "CReamChain desktop wallet scaffold";
-            font-size: 18px;
-            color: #4d5b6a;
+        Text { text: "Local Docker devnet"; }
+
+        HorizontalBox {
+            spacing: 8px;
+            Button {
+                text: root.loading ? "Connecting…" : "Refresh";
+                enabled: !root.loading;
+                clicked => { root.refresh(); }
+            }
+            Button {
+                text: "Close";
+                clicked => { root.close(); }
+            }
         }
 
-        Text {
-            text: "Read-only prototype. Node connection and account operations are not enabled yet.";
-            color: #4d5b6a;
-        }
-
-        Button {
-            text: "Close";
-            clicked => { root.close(); }
+        TextEdit {
+            vertical-stretch: 1;
+            read-only: true;
+            text: root.result;
         }
     }
 }

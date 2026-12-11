@@ -11,19 +11,15 @@ CReamWallet - будущая UI-оболочка для CReamChain.
 
 ## Current status
 
-Проект создан как пустой каркас после публикации CReamChain 0.1.1.
+Версия 0.1.0 на **Slint + Rust** получает статус наблюдателя через `GET /v1/status` по HTTPS. Локальный профиль Windows подключается к `127.0.0.1:7443` и проверяет имя `node3` в сертификате сервера.
 
-Выбранный UI-стек: **Slint + Rust**. Первый этап остаётся desktop-first; web frontend и Tauri в текущий scope не входят.
+1. Запусти Docker-стенд CReamChainCLI с `serve-status` на наблюдателе.
+2. Скопируй публичный сертификат транспортного CA этого devnet в `%LOCALAPPDATA%\CReamWallet\devnet-ca.pem`. Клиентский сертификат и приватный ключ Wallet не требуются.
+3. Запусти `creamchain-wallet.exe` или `cargo run --locked`. Для совместной разработки Cargo берёт CReamChainCLI из соседнего репозитория `../CReamChainCLI` с реализацией HTTPS API.
 
-Минимальный UI-каркас находится в `ui/app.slint`, а Rust entrypoint - в `src/main.rs`.
+При запуске Wallet показывает адрес наблюдателя, его роль, высоту, хеш последнего блока, размер mempool и число пиров. Кнопка **Refresh** повторяет сетевой запрос.
 
-В 0.1.0 каркас запускается, но ещё не реализованы:
-
-- account state и балансы;
-- переводы, nonce, replay и double-spend правила в runtime;
-- генерация и хранение пользовательских ключей;
-- UI framework и platform targets;
-- интеграционный API между Wallet и CReamChainCLI.
+Статус сообщает выбранный пир. Синхронизация с проверкой истории, обнаружение других пиров, счета и пользовательские ключи остаются отдельными этапами.
 
 Не следует переиспользовать node signing keys или CA keys для пользовательских счетов.
 
