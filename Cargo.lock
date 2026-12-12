@@ -1084,7 +1084,7 @@ dependencies = [
 
 [[package]]
 name = "creamchain-wallet"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argon2",
  "chacha20poly1305",

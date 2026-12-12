@@ -1,31 +1,60 @@
 # CReamWallet
 
-CReamWallet - будущая UI-оболочка для CReamChain.
+CReamWallet - UI-кошелёк CReamChain на Slint и Rust. Текущая версия MVP - 0.1.1.
+
+[English](#english)
+
+## Лицензия
+
+CReamWallet распространяется по GNU GPL-3.0-only. См. [`LICENSE`](LICENSE) и [`NOTICE`](NOTICE). CReamChainCLI и сторонние зависимости сохраняют собственные лицензии; совместимость лицензий для бинарной сборки Wallet с CLI требует отдельной проверки до публикации.
+
+## License
+
+CReamWallet is licensed under GNU GPL-3.0-only. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). CReamChainCLI and third-party dependencies retain their own licenses; license compatibility for a Wallet binary that links the CLI requires separate review before publication.
+
+## Область
+
+- пользовательский интерфейс и счёт CReamChain;
+- подключение к узлам через HTTPS API;
+- создание, хранение, резервное копирование и восстановление ключа счёта на Windows;
+- просмотр проверенной истории и отправка подписанных переводов.
 
 ## Scope
 
-- пользовательский интерфейс поверх CReamChainCLI;
-- подключение к локальной или удалённой ноде через согласованный API;
-- отображение состояния сети, ноды и кошелька;
-- локальное создание счёта и восстановление ключа на Windows.
+- User interface and CReamChain account functionality.
+- HTTPS API connections to nodes.
+- Windows account key creation, storage, backup, and recovery.
+- Verified history viewing and signed transfer submission.
 
-## Current status
+## Текущий статус / Current status
 
-Версия 0.1.0 на **Slint + Rust** получает статус наблюдателя через `GET /v1/status` по HTTPS. Локальный профиль Windows подключается к `127.0.0.1:7443` и проверяет имя `node3` в сертификате сервера.
+Текущий Wallet MVP включает локальный Windows-счёт и экран переводов. Получение статуса наблюдателя и истории выполняется через HTTPS API. Подробности запуска и настройки devnet приведены ниже.
+
+The current Wallet MVP includes a local Windows account and a transfer screen. Observer status and history are retrieved over HTTPS. Devnet setup instructions follow.
+
+### Быстрый запуск
 
 1. Запусти Docker-стенд CReamChainCLI с `serve-status` на наблюдателе.
 2. Скопируй публичный сертификат транспортного CA этого devnet в `%LOCALAPPDATA%\CReamWallet\devnet-ca.pem`. Клиентский сертификат и приватный ключ Wallet не требуются.
 3. Запусти `creamchain-wallet.exe` или `cargo run --locked` из checkout CReamWallet. При первой сборке Cargo загружает закреплённую Git-ревизию CReamChainCLI.
 
+### Quick start
+
+1. Start a CReamChainCLI Docker devnet with `serve-status` on an observer.
+2. Copy the devnet's public transport CA certificate to `%LOCALAPPDATA%\CReamWallet\devnet-ca.pem`. The Wallet does not need a client certificate or private key for reading.
+3. Run `creamchain-wallet.exe` or `cargo run --locked` from the CReamWallet checkout. On first build, Cargo fetches the pinned CReamChainCLI Git revision.
+
 При запуске Wallet показывает адрес наблюдателя, его роль, высоту, хеш последнего блока, размер mempool и число пиров. Кнопка **Refresh** повторяет сетевой запрос.
 
-Для **View blocks** установи `%LOCALAPPDATA%\CReamWallet\devnet-manifest.json`. Файл содержит объект `manifest` из `state.json` доверенной локальной ноды devnet. Получи его у оператора сети или из локального стенда, который ты сам инициализировал. Он закрепляет идентификаторы сети и цепи, хеш genesis и публичный ключ CA валидаторов. `devnet-ca.pem` отдельно подтверждает HTTPS-сервер.
+For **View blocks**, install `%LOCALAPPDATA%\CReamWallet\devnet-manifest.json`. It contains the `manifest` object from `state.json` of a trusted local devnet node. Obtain it from the network operator or from a devnet you initialized. The manifest pins network and chain IDs, genesis hash, and validator CA public key. `devnet-ca.pem` separately authenticates the HTTPS server.
 
-**View blocks** скачивает историю от genesis до объявленной вершины и показывает её после проверки манифеста, подписанного списка отзывов, связей и подписей блоков и подписей транзакций. **Next page** листает проверенный снимок, **Refresh** загружает и проверяет его заново. Если вершина или список отзывов меняются во время загрузки, повтори **Refresh**. Каждое обновление должно сохранять ранее проверенную историю и записи об отзывах. Wallet автоматически сохраняет высоту, хеш вершины и подписанный список отзывов в `%LOCALAPPDATA%\CReamWallet\devnet-checkpoint.json` и проверяет эту контрольную точку после перезапуска. При отказе Wallet показывает причину. Если снимок уже загружен в текущем сеансе, он остаётся доступным для просмотра.
+**View blocks** downloads history from genesis to the advertised tip and displays it only after checking the manifest, signed revocation list, block links and signatures, and transaction signatures. **Next page** navigates the verified snapshot; **Refresh** downloads and verifies it again. If the tip or revocation list changes during download, retry **Refresh**. Each update must preserve previously verified history and revocation records. Wallet stores the height, tip hash, and signed revocation list in `%LOCALAPPDATA%\CReamWallet\devnet-checkpoint.json` and checks the checkpoint after restart. On failure, Wallet displays the reason. A snapshot already loaded in the current session remains available for viewing.
 
-Экран **Node status** показывает отчёт локального наблюдателя. Без дополнительной настройки **View blocks** также использует этот источник.
+The **Node status** screen shows the local observer report. By default, **View blocks** also uses that source.
 
 Чтобы сверять историю, создай `%LOCALAPPDATA%\CReamWallet\devnet-observers.txt` в UTF-8. Укажи от двух до четырёх разных адресов. В каждой строке укажи IP-адрес с портом, ожидаемое имя в TLS-сертификате и путь к публичному PEM-сертификату транспортного CA. Относительные пути считаются от каталога профиля. Пустые строки и строки, начинающиеся с `#`, пропускаются.
+
+To compare history across observers, create `%LOCALAPPDATA%\CReamWallet\devnet-observers.txt` as UTF-8 with two to four distinct endpoints. Each line contains `IP:port|TLS server name|path to public transport CA PEM`. Relative paths are resolved from the profile directory. Blank lines and lines starting with `#` are ignored.
 
 ```text
 127.0.0.1:7443|node3|devnet-ca.pem
@@ -34,12 +63,21 @@ CReamWallet - будущая UI-оболочка для CReamChain.
 
 Оба адреса должны обслуживать `serve-status` для одной сети. Wallet параллельно получает проверенные снимки и выбирает тот, который сохраняет историю и список отзывов каждого успешно проверенного источника. Если пригодных ответов меньше двух или источники расходятся, Wallet показывает причину и сохраняет историю текущего сеанса и контрольную точку. Согласие нескольких источников само по себе не подтверждает глобальную свежесть истории.
 
+Both endpoints must serve `serve-status` for the same network. Wallet fetches verified snapshots concurrently and selects one that preserves the history and revocation list of each successfully verified source. If fewer than two responses are usable or sources conflict, Wallet reports the reason and preserves the current session history and checkpoint. Agreement among observers alone does not prove global freshness.
+
 ## Локальный счёт на Windows
 
 - **Account → Create account** создаёт один ключ Ed25519 в профиле Windows и показывает публичный адрес. Для создания и восстановления подключение к devnet не требуется.
 - Приложение запускается с заблокированным счётом. **Unlock** открывает ключ через DPAPI текущего пользователя. **Lock**, блокировка сеанса Windows и закрытие Wallet очищают ключ из памяти приложения.
 - **Export backup** сохраняет зашифрованный файл `.cwbackup`. Выбери новый путь и дважды введи пароль резервной копии в системном диалоге. Чтобы восстановить счёт в другом профиле Windows, выбери **Recover backup**, введи пароль, проверь показанный адрес и нажми **Save recovered account**.
 - Wallet хранит локальный ключ в `%LOCALAPPDATA%\CReamWallet\account-key.v1`. Для переноса счёта используй резервную копию и её пароль. Существующий счёт при восстановлении сохраняется.
+
+## Windows account
+
+- **Account → Create account** creates one Ed25519 key in the Windows profile and displays its public address. Account creation and recovery do not require a devnet connection.
+- Wallet starts locked. **Unlock** opens the key through the current user's DPAPI context. **Lock**, Windows session lock, and Wallet shutdown clear the key from application memory.
+- **Export backup** saves an encrypted `.cwbackup` file. Choose a new path and enter the backup password twice in the system dialog. To restore in another Windows profile, choose **Recover backup**, enter the password, verify the displayed address, and select **Save recovered account**.
+- The local key is stored in `%LOCALAPPDATA%\CReamWallet\account-key.v1`. Use the encrypted backup and its password to move an account. Recovery does not overwrite an existing account.
 
 ## Переводы в Wallet devnet
 
@@ -53,16 +91,30 @@ CReamWallet - будущая UI-оболочка для CReamChain.
 
 Проверь сеть, адрес и сумму в **Review transfer**, затем нажми **Sign and send**. Wallet сохраняет одну подписанную операцию для счёта и genesis в каталоге `transfers` профиля, прежде чем обратиться к валидатору. После таймаута или перезапуска **Retry saved transfer** повторяет ту же подпись, ID и nonce. Подтверждённый баланс меняется после включения операции в проверенный блок.
 
-### Ручной тест перевода между двумя окнами Windows
+## Wallet devnet transfers
 
-Понадобятся Windows PowerShell, OpenSSL из Git for Windows и сборки Wallet #11 и CLI #27 (`cargo build --locked` в обоих репозиториях). Команды ниже запускают отдельный devnet на loopback. Два HTTPS-адреса читают данные одного валидатора. Выполняй блоки по очереди в одном PowerShell.
+**Balance and transfers** requires a trusted `devnet-manifest.json` with genesis allocations and compatible HTTPS observers. To submit a transfer, create `%LOCALAPPDATA%\CReamWallet\devnet-validator.txt` with one line in the format `IP:port|TLS certificate name|path to public CA`. Relative paths are resolved from the profile directory. The validator must run `serve-status --accept-transfers`.
 
-#### 1. Открыть два тестовых счёта
+```text
+127.0.0.1:7445|node1|devnet-ca.pem
+```
+
+Unlock the account after startup so Wallet can load its address. **Balance and transfers** displays confirmed balance, nonce, and history. Data refreshes every five seconds while Wallet is open and with **Refresh**. On error, the last verified snapshot is retained. Wait for a successful refresh before signing a new transfer.
+
+Review the network, recipient, and amount in **Review transfer**, then select **Sign and send**. Before contacting the validator, Wallet saves one signed operation per account and genesis in the profile's `transfers` directory. **Retry saved transfer** resends the same signature, ID, and nonce after a timeout or restart. Confirmed balance changes only after the operation appears in a verified block.
+
+### Manual transfer test between two Windows profiles
+
+Нужны Windows PowerShell, OpenSSL из Git for Windows и сборки Wallet и CLI (`cargo build --locked` в обоих репозиториях). Команды ниже запускают отдельный devnet на loopback. Два HTTPS-адреса читают данные одного валидатора. Выполняй блоки по очереди в одном PowerShell.
+
+Requires Windows PowerShell, OpenSSL from Git for Windows, and built Wallet and CLI binaries (`cargo build --locked` in both repositories). The commands below create an isolated loopback devnet. Two HTTPS endpoints read the same validator. Run the blocks in order in one PowerShell session.
+
+#### 1. Open two test accounts
 
 Укажи пути к собранным `.exe`. Порты `7445` и `7446` должны быть свободны.
 
 ```powershell
-$wallet = 'G:\CryptoRust\CReamWallet-issue-11\target\debug\creamchain-wallet.exe'
+$wallet = 'G:\CryptoRust\CReamWallet\target\debug\creamchain-wallet.exe'
 $cli = 'G:\CryptoRust\CReamChainCLI\target\debug\creamchain_cli.exe'
 $openssl = Join-Path (Split-Path (Split-Path (Get-Command git.exe).Source)) 'usr\bin\openssl.exe'
 foreach ($file in $wallet, $cli, $openssl) {
@@ -94,7 +146,7 @@ Open-TestWallet recipient
 
 Создай счёт получателя и скопируй его публичный адрес. При повторном открытии существующего тестового профиля используй **Unlock**.
 
-#### 2. Запустить валидатор и HTTPS
+#### 2. Start the validator and HTTPS
 
 Замени значение `$sender` на публичный адрес из первого окна. Вставляй следующий блок после замены. Тестовые сертификаты действуют один день.
 
@@ -137,22 +189,22 @@ $submitServer = Start-Process -FilePath $cli -WorkingDirectory $root -PassThru -
 $readServer = Start-Process -FilePath $cli -WorkingDirectory $root -PassThru -ArgumentList '--data-dir validator serve-status --listen 127.0.0.1:7446 --tls-cert server.pem --tls-key server.key'
 ```
 
-#### 3. Отправить перевод и подтвердить его блоком
+#### 3. Send and confirm a transfer
 
-1. В обоих окнах открой **Balance and transfers → Refresh**. У отправителя должно быть `100`, у получателя - `0`.
-2. В окне отправителя введи адрес получателя и сумму `25`, нажми **Review transfer**, проверь сеть, адрес и сумму, затем нажми **Sign and send**. Дождись статуса ожидания проверенного блока. Балансы пока остаются `100` и `0`.
-3. Для проверки повтора нажми **Retry saved transfer** до выпуска блока. Операция должна остаться в ожидании.
-4. Выпусти блок, пока оба HTTPS-процесса работают.
+1. In both Wallet windows, open **Balance and transfers → Refresh**. The sender should show `100` and the recipient `0`.
+2. In the sender window, enter the recipient address and amount `25`, select **Review transfer**, verify network, address, and amount, then select **Sign and send**. Wait for the pending confirmation status. Balances should remain `100` and `0` for now.
+3. To test retry, select **Retry saved transfer** before producing a block. The transfer should remain pending.
+4. Produce a block while both HTTPS processes are running:
 
    ```powershell
    & $cli --data-dir (Join-Path $root 'validator') propose-block --timestamp ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())
    ```
 
-5. Дождись фонового обновления или нажми **Refresh**. У отправителя должно быть `75` и nonce `1`, у получателя - `25` и nonce `0`. В истории каждого счёта должна появиться одна операция.
+5. Wait for background refresh or select **Refresh**. The sender should show `75`, nonce `1`; recipient `25`, nonce `0`. Each account history should show one transfer.
 
-#### 4. Остановить стенд
+#### 4. Stop the test services
 
-Закрой оба окна Wallet и выполни в том же PowerShell:
+Close both Wallet windows, then run in the same PowerShell session:
 
 ```powershell
 foreach ($server in $submitServer, $readServer) {
@@ -166,18 +218,33 @@ Write-Host "Тестовые данные: $root"
 
 Каталог `$root` содержит тестовые профили с ключами, сертификаты и цепочку. После остановки его можно удалить через Проводник, если повторный запуск с этими счетами не нужен. Обычный профиль Wallet хранится отдельно в `%LOCALAPPDATA%\CReamWallet`.
 
+The `$root` directory contains test profiles and keys, certificates, and chain state. After stopping the services, delete it in File Explorer if you no longer need those test accounts. The normal Wallet profile is separate under `%LOCALAPPDATA%\CReamWallet`.
+
 ## Repositories
 
 - `CReamChainCLI` - ядро и CLI ноды;
 - `CReamWallet` - пользовательская UI-оболочка;
 - `CryptoBrief` - локальная архитектурная документация.
 
+## Разработка
+
+Wallet использует закреплённую Git-ревизию CReamChainCLI из `Cargo.toml`. Чтобы обновить её, выбери совместимую влитую ревизию CLI, замени `rev` и запусти `cargo update -p creamchain_cli`. Проверь `Cargo.lock`; сохраняй оба файла в одном коммите.
+
+Текущий MVP поддерживает Windows и собирается Rust 1.96.0. CI использует ту же версию на pull request и `dev`. Локальные проверки из чистого checkout:
+
+```powershell
+cargo +1.96.0 fmt --all -- --check
+cargo +1.96.0 test --locked
+cargo +1.96.0 clippy --all-targets --all-features --locked -- -D warnings
+git diff --check
+```
+
 ## Development
 
-Для локальной разработки переводов используется соседний checkout `../CReamChainCLI` с CLI #27. Перед публикацией ветки Wallet закрепи Git-ревизию с влитой CLI #27 и обнови `Cargo.lock`.
+Wallet uses a pinned Git revision of CReamChainCLI in `Cargo.toml`. Choose a compatible merged CLI revision to update it, change `rev`, and run `cargo update -p creamchain_cli`. Review `Cargo.lock` and commit both files together.
 
-Для обновления выбери совместимую ревизию CReamChainCLI, замени `rev` в `Cargo.toml` и обнови запись командой `cargo update -p creamchain_cli`. Проверь `Cargo.lock` и выполни `cargo build --locked`, `cargo test --locked` и `cargo clippy --locked --all-targets --all-features -- -D warnings` на Windows. Сохраняй изменения `Cargo.toml` и `Cargo.lock` в одном коммите.
+The MVP targets Windows and uses Rust 1.96.0. CI runs the same toolchain for pull requests and `dev`. Run the commands above from a clean checkout.
 
-### Проверка контрольной точки на Windows
+### Windows checkpoint UI test
 
-В интерактивном сеансе Windows собери Wallet командой `cargo build --locked`, затем запусти `powershell -NoProfile -File .\tests\wallet-checkpoint.ps1`. Нужен работающий HTTPS-наблюдатель devnet на `127.0.0.1:7443` и настроенные `devnet-ca.pem` и `devnet-manifest.json`. Не меняй вершину цепи или список отзывов во время прогона. Скрипт копирует публичные файлы во временный профиль, проверяет принятие истории после перезапуска и отказ при конфликте с контрольной точкой.
+В интерактивном сеансе Windows собери Wallet командой `cargo build --locked`, затем запусти `powershell -NoProfile -File .\tests\wallet-checkpoint.ps1`. Тест использует UI Automation и требует интерактивного desktop session. Нужен работающий HTTPS-наблюдатель devnet на `127.0.0.1:7443` и настроенные `devnet-ca.pem` и `devnet-manifest.json`. Не меняй вершину цепи или список отзывов во время прогона. Скрипт копирует публичные файлы во временный профиль, проверяет принятие истории после перезапуска и отказ при конфликте с контрольной точкой.

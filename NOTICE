@@ -1,0 +1,7 @@
+CReamWallet source code is licensed under GNU GPL-3.0-only; see LICENSE.
+
+CReamWallet depends on CReamChainCLI as a pinned Git revision. CReamChainCLI is a separately maintained project with its own license and notices. See the CReamChainCLI repository before redistributing a combined binary or other combined work.
+
+CReamWallet's GPL-3.0-only license does not change the separate MIT license declared by CReamChainCLI. Review whether and how a binary linking both projects may be distributed before publishing Wallet binaries. This notice is not legal advice.
+
+Third-party dependency licenses are not relicensed by this notice. Consult each dependency's license and the applicable distribution terms.

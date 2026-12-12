@@ -1,9 +1,10 @@
 [package]
 name = "creamchain-wallet"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
-license = "MIT"
-description = "Desktop wallet UI for CReamChain"
+license = "GPL-3.0-only"
+readme = "README.md"
+description = "Windows desktop wallet UI for CReamChain"
 
 [dependencies]
 creamchain_cli = { git = "https://github.com/CReamChain/CReamChainCLI.git", rev = "c655f3a05b3342f7654d3fa40c58159c408c9300" }
