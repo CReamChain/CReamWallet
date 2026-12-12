@@ -1,5 +1,11 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
+#[cfg(windows)]
+mod account;
+#[cfg(windows)]
+mod account_view;
+#[cfg(windows)]
+mod account_windows;
 mod node_status;
 
 use std::rc::Rc;
@@ -58,7 +64,20 @@ fn main() -> Result<(), slint::PlatformError> {
             next_page(View::Blocks(start));
         }
     });
+    #[cfg(windows)]
+    {
+        window.set_account_supported(true);
+        let weak = window.as_weak();
+        window.on_show_account(move || {
+            if let Some(window) = weak.upgrade() {
+                window.set_account_mode(true);
+            }
+        });
+    }
     load(View::Status);
+    #[cfg(windows)]
+    return account_view::run(&window);
+    #[cfg(not(windows))]
     window.run()
 }
 
