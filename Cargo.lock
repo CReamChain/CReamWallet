@@ -1091,6 +1091,8 @@ dependencies = [
  "creamchain_cli",
  "ed25519-dalek",
  "raw-window-handle",
+ "serde",
+ "serde_json",
  "slint",
  "slint-build",
  "tempfile",
@@ -1101,7 +1103,7 @@ dependencies = [
 [[package]]
 name = "creamchain_cli"
 version = "0.1.1"
-source = "git+https://github.com/CReamChain/CReamChainCLI.git?rev=33dff9df86faa4217e1fb7019b0adec964600bfe#33dff9df86faa4217e1fb7019b0adec964600bfe"
+source = "git+https://github.com/CReamChain/CReamChainCLI.git?rev=c655f3a05b3342f7654d3fa40c58159c408c9300#c655f3a05b3342f7654d3fa40c58159c408c9300"
 dependencies = [
  "clap",
  "ed25519-dalek",

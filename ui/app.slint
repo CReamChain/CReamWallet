@@ -1,4 +1,4 @@
-import { Button, HorizontalBox, TextEdit, VerticalBox } from "std-widgets.slint";
+import { Button, HorizontalBox, LineEdit, TextEdit, VerticalBox } from "std-widgets.slint";
 
 export component AppWindow inherits Window {
     title: "CReamWallet";
@@ -35,12 +35,36 @@ export component AppWindow inherits Window {
     callback recover-account();
     callback confirm-recovery();
 
-    if root.account-mode : VerticalBox {
+    in-out property <bool> activity-mode;
+    in property <bool> activity-loading;
+    in property <string> activity-summary;
+    in property <string> activity-history;
+    in property <string> activity-error;
+    in property <bool> activity-has-previous;
+    in property <bool> activity-has-next;
+    in property <bool> transfer-ready;
+    in property <bool> transfer-retryable;
+    in property <bool> transfer-sending;
+    in property <string> transfer-preview;
+    in property <string> transfer-status;
+    in property <string> transfer-error;
+    callback refresh-activity();
+    callback activity-page(bool);
+    callback review-transfer(string, string);
+    callback cancel-transfer();
+    callback confirm-transfer();
+    callback retry-transfer();
+
+    if root.account-mode && !root.activity-mode : VerticalBox {
         padding: 24px;
         spacing: 12px;
         Text { text: "Local account"; font-size: 28px; }
         HorizontalBox {
             Button { text: "Back to devnet"; clicked => { root.account-mode = false; } }
+            if root.account-address != "" : Button {
+                text: "Balance and transfers";
+                clicked => { root.activity-mode = true; root.refresh-activity(); }
+            }
             Button { text: "Close"; clicked => { root.close(); } }
         }
         Text {
@@ -87,6 +111,47 @@ export component AppWindow inherits Window {
             Button { text: "Save recovered account"; clicked => { root.confirm-recovery(); } }
             Button { text: "Cancel recovery"; clicked => { root.lock-account(); } }
         }
+    }
+
+    if root.account-mode && root.activity-mode : VerticalBox {
+        padding: 20px;
+        spacing: 8px;
+        Text { text: "Balance and transfers"; font-size: 24px; }
+        HorizontalBox {
+            Button { text: "Back to account"; clicked => { root.cancel-transfer(); root.activity-mode = false; } }
+            Button { text: root.activity-loading ? "Refreshing…" : "Refresh";
+                enabled: !root.activity-loading && !root.transfer-sending;
+                clicked => { root.refresh-activity(); } }
+            if root.account-unlocked : Button { text: "Lock"; clicked => { root.lock-account(); } }
+        }
+        Text { text: root.activity-summary; }
+        if root.activity-error != "" : Text { text: root.activity-error; wrap: word-wrap; }
+        if root.transfer-status != "" : Text { text: root.transfer-status; wrap: word-wrap; }
+        if root.transfer-error != "" : Text { text: root.transfer-error; wrap: word-wrap; }
+        if root.transfer-retryable : Button { text: "Retry saved transfer";
+            enabled: !root.activity-loading && !root.transfer-sending && root.activity-error == "";
+            clicked => { root.retry-transfer(); } }
+        if root.transfer-preview == "" && root.transfer-ready && root.account-unlocked : HorizontalBox {
+            recipient := LineEdit { placeholder-text: "Recipient address"; horizontal-stretch: 2; }
+            amount := LineEdit { placeholder-text: "Smallest units"; }
+            Button { text: "Review transfer"; enabled: !root.activity-loading && !root.transfer-sending && root.activity-error == "";
+                clicked => { root.review-transfer(recipient.text, amount.text); } }
+        }
+        if root.transfer-preview != "" : VerticalBox {
+            Text { text: root.transfer-preview; wrap: word-wrap; }
+            HorizontalBox {
+                Button { text: "Sign and send";
+                    enabled: root.account-unlocked && root.transfer-ready && !root.activity-loading && !root.transfer-sending && root.activity-error == "";
+                    clicked => { root.confirm-transfer(); } }
+                Button { text: "Cancel"; clicked => { root.cancel-transfer(); } }
+            }
+        }
+        if root.transfer-sending : Text { text: "Submitting transfer…"; }
+        HorizontalBox {
+            Button { text: "Previous history"; enabled: root.activity-has-previous; clicked => { root.activity-page(false); } }
+            Button { text: "Next history"; enabled: root.activity-has-next; clicked => { root.activity-page(true); } }
+        }
+        TextEdit { text: root.activity-history; read-only: true; vertical-stretch: 1; }
     }
 
     if !root.account-mode : VerticalBox {
