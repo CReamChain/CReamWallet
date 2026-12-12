@@ -7,7 +7,16 @@ description = "Desktop wallet UI for CReamChain"
 
 [dependencies]
 creamchain_cli = { git = "https://github.com/CReamChain/CReamChainCLI.git", rev = "33dff9df86faa4217e1fb7019b0adec964600bfe" }
-slint = "1.13"
+slint = { version = "1.13", features = ["raw-window-handle-06"] }
+
+[target.'cfg(windows)'.dependencies]
+argon2 = { version = "0.5.3", features = ["zeroize"] }
+chacha20poly1305 = "0.10.1"
+ed25519-dalek = "3.0.0"
+raw-window-handle = "0.6"
+tempfile = "3.27"
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Security_Credentials", "Win32_Security_Cryptography", "Win32_System_RemoteDesktop", "Win32_UI_Controls_Dialogs", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+zeroize = "1.9"
 
 [build-dependencies]
 slint-build = "1.13"

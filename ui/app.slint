@@ -16,8 +16,80 @@ export component AppWindow inherits Window {
     callback show-blocks();
     callback show-status();
     callback next-page();
+    in-out property <bool> account-mode;
+    in property <bool> account-supported;
+    in property <bool> account-profile-ready;
+    in property <bool> account-session-ready;
+    in property <bool> account-present;
+    in property <bool> account-unlocked;
+    in property <bool> account-busy;
+    in property <string> account-address;
+    in property <string> recovery-address;
+    in property <string> account-error;
+    in property <string> account-notice;
+    callback show-account();
+    callback create-account();
+    callback unlock-account();
+    callback lock-account();
+    callback export-account();
+    callback recover-account();
+    callback confirm-recovery();
 
-    VerticalBox {
+    if root.account-mode : VerticalBox {
+        padding: 24px;
+        spacing: 12px;
+        Text { text: "Local account"; font-size: 28px; }
+        HorizontalBox {
+            Button { text: "Back to devnet"; clicked => { root.account-mode = false; } }
+            Button { text: "Close"; clicked => { root.close(); } }
+        }
+        Text {
+            text: root.account-present ? (root.account-unlocked ? "Unlocked" : "Locked") : "No account in this profile";
+        }
+        if root.account-address != "" : TextEdit {
+            text: root.account-address;
+            read-only: true;
+            vertical-stretch: 1;
+        }
+        HorizontalBox {
+            if !root.account-present : Button {
+                text: "Create account";
+                enabled: root.account-profile-ready && !root.account-busy && root.recovery-address == "";
+                clicked => { root.create-account(); }
+            }
+            if !root.account-present : Button {
+                text: "Recover backup";
+                enabled: root.account-profile-ready && root.account-session-ready && !root.account-busy && root.recovery-address == "";
+                clicked => { root.recover-account(); }
+            }
+            if root.account-present && !root.account-unlocked : Button {
+                text: "Unlock";
+                enabled: root.account-session-ready && !root.account-busy;
+                clicked => { root.unlock-account(); }
+            }
+            if root.account-unlocked : Button { text: "Lock"; clicked => { root.lock-account(); } }
+            if root.account-unlocked : Button {
+                text: "Export backup";
+                enabled: !root.account-busy;
+                clicked => { root.export-account(); }
+            }
+        }
+        if root.account-busy : Text { text: "Processing encrypted backup…"; }
+        if root.account-error != "" : Text { text: root.account-error; wrap: word-wrap; }
+        if root.account-notice != "" : Text { text: root.account-notice; wrap: word-wrap; }
+        if root.recovery-address != "" : Text { text: "Confirm the recovered address before saving."; }
+        if root.recovery-address != "" : TextEdit {
+            text: root.recovery-address;
+            read-only: true;
+            vertical-stretch: 1;
+        }
+        if root.recovery-address != "" : HorizontalBox {
+            Button { text: "Save recovered account"; clicked => { root.confirm-recovery(); } }
+            Button { text: "Cancel recovery"; clicked => { root.lock-account(); } }
+        }
+    }
+
+    if !root.account-mode : VerticalBox {
         padding: 24px;
         spacing: 12px;
 
@@ -48,6 +120,7 @@ export component AppWindow inherits Window {
                 enabled: !root.loading && root.can-advance;
                 clicked => { root.next-page(); }
             }
+            if root.account-supported : Button { text: "Account"; clicked => { root.show-account(); } }
             Button {
                 text: "Close";
                 clicked => { root.close(); }
