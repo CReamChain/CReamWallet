@@ -7,6 +7,10 @@ mod account_view;
 #[cfg(windows)]
 mod account_windows;
 mod node_status;
+#[cfg(windows)]
+mod transfer_view;
+#[cfg(windows)]
+mod transfers;
 
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};

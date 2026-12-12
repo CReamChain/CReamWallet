@@ -30,6 +30,22 @@ impl State {
 pub fn run(window: &AppWindow) -> Result<(), slint::PlatformError> {
     let state = Arc::new(Mutex::new(State::default()));
     let path = account::profile_path();
+    let _activity_timer = path
+        .as_ref()
+        .ok()
+        .and_then(|path| path.parent())
+        .map(|profile| {
+            let state = state.clone();
+            crate::transfer_view::install(
+                window,
+                profile.to_path_buf(),
+                move |draft, manifest, account| {
+                    let state = state.lock().unwrap();
+                    let seed = state.seed.as_ref().ok_or("Unlock the account first.")?;
+                    draft.sign(manifest, account, seed)
+                },
+            )
+        });
     install_callbacks(window, &state, path);
     window.show()?;
     let watch = std::rc::Rc::new(std::cell::RefCell::new(None::<SessionWatch>));
@@ -56,9 +72,16 @@ pub fn run(window: &AppWindow) -> Result<(), slint::PlatformError> {
             let weak = window.as_weak();
             let session_state = session_state.clone();
             match handle.and_then(|hwnd| {
-                SessionWatch::new(hwnd, move || {
-                    session_state.lock().unwrap().lock();
-                    let _ = weak.upgrade_in_event_loop(|window| show_locked(&window));
+                SessionWatch::new(hwnd, move |unlocked| {
+                    if !unlocked {
+                        session_state.lock().unwrap().lock();
+                    }
+                    let _ = weak.upgrade_in_event_loop(move |window| {
+                        window.set_account_session_ready(unlocked);
+                        if !unlocked {
+                            show_locked(&window);
+                        }
+                    });
                 })
             }) {
                 Ok(monitor) => {
@@ -79,6 +102,8 @@ pub fn run(window: &AppWindow) -> Result<(), slint::PlatformError> {
 
 fn show_locked(window: &AppWindow) {
     window.set_account_unlocked(false);
+    crate::transfer_view::cancel(window);
+    window.set_activity_mode(false);
     window.set_recovery_address("".into());
 }
 
@@ -177,6 +202,8 @@ fn install_callbacks(window: &AppWindow, state: &Arc<Mutex<State>>, path: Result
 fn show_account(window: &AppWindow, address: String) {
     window.set_account_present(true);
     window.set_account_address(address.into());
+    window.set_account_mode(true);
+    window.invoke_refresh_activity();
 }
 
 fn refresh_presence(window: &AppWindow, path: &std::path::Path) {

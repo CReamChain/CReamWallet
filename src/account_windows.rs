@@ -19,6 +19,7 @@ use windows_sys::Win32::{
         Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass},
         WindowsAndMessaging::{
             WM_NCDESTROY, WM_WTSSESSION_CHANGE, WTS_SESSION_LOCK, WTS_SESSION_LOGOFF,
+            WTS_SESSION_UNLOCK,
         },
     },
 };
@@ -39,14 +40,14 @@ pub fn hwnd(window: &slint::Window) -> Result<HWND, String> {
 
 pub struct SessionWatch {
     hwnd: HWND,
-    callback: Box<Box<dyn Fn()>>,
+    callback: Box<Box<dyn Fn(bool)>>,
 }
 
 impl SessionWatch {
-    pub fn new(hwnd: HWND, on_lock: impl Fn() + 'static) -> Result<Self, String> {
+    pub fn new(hwnd: HWND, on_session_change: impl Fn(bool) + 'static) -> Result<Self, String> {
         let watch = Self {
             hwnd,
-            callback: Box::new(Box::new(on_lock)),
+            callback: Box::new(Box::new(on_session_change)),
         };
         let id = watch.id();
         // The boxed callback stays at a stable address until the subclass is removed.
@@ -55,6 +56,7 @@ impl SessionWatch {
                 return Err("Could not attach the Windows session monitor.".into());
             }
             if WTSRegisterSessionNotification(hwnd, NOTIFY_FOR_THIS_SESSION) == 0 {
+                RemoveWindowSubclass(hwnd, Some(session_event), id);
                 return Err("Could not subscribe to Windows session locking.".into());
             }
         }
@@ -84,9 +86,12 @@ unsafe extern "system" fn session_event(
     callback: usize,
 ) -> LRESULT {
     if message == WM_WTSSESSION_CHANGE
-        && matches!(event as u32, WTS_SESSION_LOCK | WTS_SESSION_LOGOFF)
+        && matches!(
+            event as u32,
+            WTS_SESSION_LOCK | WTS_SESSION_LOGOFF | WTS_SESSION_UNLOCK
+        )
     {
-        unsafe { (&*(callback as *const Box<dyn Fn()>))() };
+        unsafe { (&*(callback as *const Box<dyn Fn(bool)>))(event as u32 == WTS_SESSION_UNLOCK) };
     }
     if message == WM_NCDESTROY {
         unsafe {

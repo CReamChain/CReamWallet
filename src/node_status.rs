@@ -7,9 +7,9 @@ use creamchain_cli::{https_status, network::NetResponse, NetworkManifest};
 const DEVNET_STATUS_ADDRESS: &str = "127.0.0.1:7443";
 const DEVNET_TLS_NAME: &str = "node3";
 const BLOCKS_PER_PAGE: usize = 10;
-const MAX_MANIFEST_BYTES: u64 = 8192;
+const MAX_MANIFEST_BYTES: u64 = 256 * 1024;
 
-fn devnet_file(name: &str) -> Result<PathBuf, String> {
+pub(crate) fn devnet_file(name: &str) -> Result<PathBuf, String> {
     let path = env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
@@ -52,6 +52,11 @@ pub fn read() -> Result<String, String> {
 pub struct VerifiedBlocks(https_status::VerifiedChain);
 
 impl VerifiedBlocks {
+    #[cfg(windows)]
+    pub fn verified_chain(&self) -> &https_status::VerifiedChain {
+        &self.0
+    }
+
     pub fn fetch(previous: Option<&Self>) -> Result<Self, String> {
         let path = devnet_file("devnet-manifest.json")?;
         let mut contents = String::new();
