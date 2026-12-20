@@ -1,6 +1,6 @@
 # CReamWallet
 
-[![CI - master](https://github.com/CReamChain/CReamWallet/actions/workflows/ci.yml/badge.svg?branch=master&event=push)](https://github.com/CReamChain/CReamWallet/actions/workflows/ci.yml?query=branch%3Amaster) [![CI - dev](https://github.com/CReamChain/CReamWallet/actions/workflows/ci.yml/badge.svg?branch=dev&event=push)](https://github.com/CReamChain/CReamWallet/actions/workflows/ci.yml?query=branch%3Adev)
+[![CI - master](https://github.com/CReamChain/CReamWallet/actions/workflows/ci.yml/badge.svg?branch=master&event=push)](https://github.com/CReamChain/CReamWallet/actions/workflows/ci.yml?query=branch%3Amaster) [![CI - dev](https://github.com/CReamChain/CReamWallet/actions/workflows/ci.yml/badge.svg?branch=dev&event=push)](https://github.com/CReamChain/CReamWallet/actions/workflows/ci.yml?query=branch%3Adev) [![CI - release/0.1.1](https://github.com/CReamChain/CReamWallet/actions/workflows/ci.yml/badge.svg?branch=release%2F0.1.1&event=push)](https://github.com/CReamChain/CReamWallet/actions/workflows/ci.yml?query=branch%3Arelease%2F0.1.1)
 
 CReamWallet - UI-кошелёк CReamChain на Slint и Rust. Текущая версия MVP - 0.1.1.
 
@@ -232,7 +232,11 @@ The `$root` directory contains test profiles and keys, certificates, and chain s
 
 Wallet использует закреплённую Git-ревизию CReamChainCLI из `Cargo.toml`. Чтобы обновить её, выбери совместимую влитую ревизию CLI, замени `rev` и запусти `cargo update -p creamchain_cli`. Проверь `Cargo.lock`; сохраняй оба файла в одном коммите.
 
-Текущий MVP поддерживает Windows и собирается Rust 1.96.0. CI использует ту же версию на pull request и `dev`. Оптимизированную сборку с иконкой и статическим MSVC runtime можно получить так:
+Release-ветка `release/0.1.1` создана от `dev` для подготовки этой версии. Последующие версии выпускаются так: создать `release/<version>` от `dev` и указать дату создания ветки в `CHANGELOG.md`; открыть PR в `master`; после слияния поставить тег на merge-коммит и опубликовать GitHub Release. Затем пользователь отдельно открывает PR из `master` в `dev`. Release-ветка сохраняется до решения пользователя об удалении.
+
+Wallet 0.1.1 выпускается через ветку `release/0.1.1`, созданную от `dev`. В `CHANGELOG.md` фиксируется дата создания release-ветки. PR идёт из release-ветки в `master`; после слияния тег ставится на merge-коммит. Затем пользователь открывает отдельный PR из `master` в `dev`. Release-ветка сохраняется до отдельного решения об удалении.
+
+Текущий MVP поддерживает Windows и собирается Rust 1.96.0. CI использует ту же версию на pull request, `dev` и `release/**`. Оптимизированную сборку с иконкой и статическим MSVC runtime можно получить так:
 
 ```powershell
 $env:RUSTFLAGS = "-C target-feature=+crt-static"
@@ -253,7 +257,11 @@ git diff --check
 
 Wallet uses a pinned Git revision of CReamChainCLI in `Cargo.toml`. Choose a compatible merged CLI revision to update it, change `rev`, and run `cargo update -p creamchain_cli`. Review `Cargo.lock` and commit both files together.
 
-The MVP targets Windows and uses Rust 1.96.0. CI runs the same toolchain for pull requests and `dev`. Build the optimized executable with the icon and static MSVC runtime:
+The release branch `release/0.1.1` was created from `dev` for this version. For future releases, create `release/<version>` from `dev` and record its creation date in `CHANGELOG.md`. Open a PR to `master`; after merge, tag that merge commit and publish the GitHub Release. The user then opens a separate PR from `master` to `dev`. Keep the release branch until the user decides to remove it.
+
+Wallet 0.1.1 is released from `release/0.1.1`, created from `dev`. Record the branch creation date in `CHANGELOG.md`. Open a PR from the release branch to `master`; after merge, tag the merge commit. The user then opens a separate PR from `master` to `dev`. Keep the release branch until the user decides to delete it.
+
+The MVP targets Windows and uses Rust 1.96.0. CI runs the same toolchain for pull requests, `dev`, and `release/**`. Build the optimized executable with the icon and static MSVC runtime:
 
 ```powershell
 $env:RUSTFLAGS = "-C target-feature=+crt-static"
