@@ -36,12 +36,23 @@ jobs:
           } else {
             git diff --check HEAD^ HEAD --
           }
+      - name: Verify third-party license bundle
+        shell: pwsh
+        run: |
+          ./scripts/Update-ThirdPartyLicenses.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code -- THIRD-PARTY-LICENSES.txt; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Check formatting
         shell: pwsh
         run: cargo +1.96.0 fmt --all -- --check
       - name: Run tests
         shell: pwsh
         run: cargo +1.96.0 test --locked
+      - name: Build release executable
+        shell: pwsh
+        env:
+          RUSTFLAGS: '-C target-feature=+crt-static'
+        run: cargo +1.96.0 build --release --locked
       - name: Run clippy
         shell: pwsh
         run: cargo +1.96.0 clippy --all-targets --all-features --locked -- -D warnings

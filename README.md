@@ -6,11 +6,11 @@ CReamWallet - UI-кошелёк CReamChain на Slint и Rust. Текущая в
 
 ## Лицензия
 
-CReamWallet распространяется по GNU GPL-3.0-only. См. [`LICENSE`](LICENSE) и [`NOTICE`](NOTICE). CReamChainCLI и сторонние зависимости сохраняют собственные лицензии; совместимость лицензий для бинарной сборки Wallet с CLI требует отдельной проверки до публикации.
+Исходный код CReamWallet и встроенная графика, включая значок из `assets/CReamWallet.ico`, распространяются по GNU GPL-3.0-only. Значок создан владельцем проекта в Blender. См. [`LICENSE`](LICENSE), [`NOTICE`](NOTICE) и [`THIRD-PARTY-LICENSES.txt`](THIRD-PARTY-LICENSES.txt). Перед распространением обнови список уведомлений командой `./scripts/Update-ThirdPartyLicenses.ps1`; в установщик включи все три файла. Страница Licenses в приложении также показывает эти уведомления.
 
 ## License
 
-CReamWallet is licensed under GNU GPL-3.0-only. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). CReamChainCLI and third-party dependencies retain their own licenses; license compatibility for a Wallet binary that links the CLI requires separate review before publication.
+CReamWallet source and bundled artwork, including the Blender-created icon in `assets/CReamWallet.ico`, are distributed under GNU GPL-3.0-only. See [`LICENSE`](LICENSE), [`NOTICE`](NOTICE), and [`THIRD-PARTY-LICENSES.txt`](THIRD-PARTY-LICENSES.txt). Before redistribution, refresh the dependency inventory with `./scripts/Update-ThirdPartyLicenses.ps1` and include all three files in the installer. The app's Licenses page also displays the bundled notices.
 
 ## Область
 
@@ -230,7 +230,15 @@ The `$root` directory contains test profiles and keys, certificates, and chain s
 
 Wallet использует закреплённую Git-ревизию CReamChainCLI из `Cargo.toml`. Чтобы обновить её, выбери совместимую влитую ревизию CLI, замени `rev` и запусти `cargo update -p creamchain_cli`. Проверь `Cargo.lock`; сохраняй оба файла в одном коммите.
 
-Текущий MVP поддерживает Windows и собирается Rust 1.96.0. CI использует ту же версию на pull request и `dev`. Локальные проверки из чистого checkout:
+Текущий MVP поддерживает Windows и собирается Rust 1.96.0. CI использует ту же версию на pull request и `dev`. Оптимизированную сборку с иконкой и статическим MSVC runtime можно получить так:
+
+```powershell
+$env:RUSTFLAGS = "-C target-feature=+crt-static"
+cargo +1.96.0 build --release --locked
+Remove-Item Env:RUSTFLAGS
+```
+
+Результат находится в `target/release/creamchain-wallet.exe`; статический runtime не требует отдельной установки Visual C++ Redistributable. Проверь иконку и чтение страницы лицензий в собранном приложении. Перед упаковкой запусти `./scripts/Update-ThirdPartyLicenses.ps1`; установщик должен показывать `LICENSE` и `NOTICE` и включать их вместе с `THIRD-PARTY-LICENSES.txt`. Локальные проверки из чистого checkout:
 
 ```powershell
 cargo +1.96.0 fmt --all -- --check
@@ -243,7 +251,15 @@ git diff --check
 
 Wallet uses a pinned Git revision of CReamChainCLI in `Cargo.toml`. Choose a compatible merged CLI revision to update it, change `rev`, and run `cargo update -p creamchain_cli`. Review `Cargo.lock` and commit both files together.
 
-The MVP targets Windows and uses Rust 1.96.0. CI runs the same toolchain for pull requests and `dev`. Run the commands above from a clean checkout.
+The MVP targets Windows and uses Rust 1.96.0. CI runs the same toolchain for pull requests and `dev`. Build the optimized executable with the icon and static MSVC runtime:
+
+```powershell
+$env:RUSTFLAGS = "-C target-feature=+crt-static"
+cargo +1.96.0 build --release --locked
+Remove-Item Env:RUSTFLAGS
+```
+
+The result is `target/release/creamchain-wallet.exe`; the static runtime does not require a separate Visual C++ Redistributable installation. Verify the icon and the Licenses page in the built application. Before packaging, run `./scripts/Update-ThirdPartyLicenses.ps1`; the installer must show `LICENSE` and `NOTICE`, and include those files plus `THIRD-PARTY-LICENSES.txt`. Run the checks above from a clean checkout.
 
 ### Windows checkpoint UI test
 

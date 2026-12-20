@@ -6,6 +6,7 @@ mod account;
 mod account_view;
 #[cfg(windows)]
 mod account_windows;
+mod license_view;
 mod node_status;
 #[cfg(windows)]
 mod transfer_view;
@@ -36,6 +37,7 @@ struct BlockNavigation {
 
 fn main() -> Result<(), slint::PlatformError> {
     let window = AppWindow::new()?;
+    license_view::install(&window);
     let navigation = Arc::new(Mutex::new(BlockNavigation::default()));
     let weak_window = window.as_weak();
     let load = {
