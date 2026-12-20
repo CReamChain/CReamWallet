@@ -1,5 +1,7 @@
 # CReamWallet
 
+[![CI - master](https://github.com/CReamChain/CReamWallet/actions/workflows/ci.yml/badge.svg?branch=master&event=push)](https://github.com/CReamChain/CReamWallet/actions/workflows/ci.yml?query=branch%3Amaster) [![CI - dev](https://github.com/CReamChain/CReamWallet/actions/workflows/ci.yml/badge.svg?branch=dev&event=push)](https://github.com/CReamChain/CReamWallet/actions/workflows/ci.yml?query=branch%3Adev)
+
 CReamWallet - UI-кошелёк CReamChain на Slint и Rust. Текущая версия MVP - 0.1.1.
 
 [English](#english)
