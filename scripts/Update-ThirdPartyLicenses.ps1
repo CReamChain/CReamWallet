@@ -19,9 +19,16 @@ foreach ($line in $treeOutput) {
         [void]$packageKeys.Add("$($Matches[1])@$($Matches[2])")
     }
 }
-$packages = @($metadata.packages | Where-Object {
-    $_.name -ne 'creamchain-wallet' -and $packageKeys.Contains("$($_.name)@$($_.version)")
-} | Sort-Object name, version)
+$packageMap = @{}
+foreach ($package in $metadata.packages) {
+    $key = "$($package.name)@$($package.version)"
+    if ($package.name -ne 'creamchain-wallet' -and $packageKeys.Contains($key)) {
+        $packageMap[$key] = $package
+    }
+}
+$sortedPackageKeys = [string[]]@($packageMap.Keys)
+[Array]::Sort($sortedPackageKeys, [StringComparer]::Ordinal)
+$packages = @($sortedPackageKeys | ForEach-Object { $packageMap[$_] })
 
 $cliPackage = @($packages | Where-Object { $_.name -eq 'creamchain_cli' -and $_.version -eq '0.1.2' }) | Select-Object -First 1
 if (-not $cliPackage) { throw 'Pinned CReamChainCLI 0.1.2 package is not in the resolved dependency tree' }
@@ -35,9 +42,11 @@ $entries = @()
 foreach ($package in $packages) {
     if (-not $package.license) { throw "Missing Cargo license metadata: $($package.name) $($package.version)" }
     $packageDir = Split-Path $package.manifest_path -Parent
-    $legalDocs = @(Get-ChildItem -LiteralPath $packageDir -File -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -match '^(LICENSE|LICENCE|COPYING|NOTICE|COPYRIGHT|PATENTS)(\.|$|-)' } |
-        Sort-Object Name)
+    $legalDocFiles = @(Get-ChildItem -LiteralPath $packageDir -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '^(LICENSE|LICENCE|COPYING|NOTICE|COPYRIGHT|PATENTS)(\.|$|-)' })
+    $sortedLegalDocNames = [string[]]@($legalDocFiles | ForEach-Object { $_.Name })
+    [Array]::Sort($sortedLegalDocNames, [StringComparer]::Ordinal)
+    $legalDocs = @($sortedLegalDocNames | ForEach-Object { Join-Path $packageDir $_ | Get-Item })
     $docHashes = @()
     foreach ($doc in $legalDocs) {
         $text = [IO.File]::ReadAllText($doc.FullName)
@@ -97,7 +106,9 @@ foreach ($entry in $entries) {
 [void]$buffer.AppendLine('License and notice texts')
 [void]$buffer.AppendLine('')
 $index = 0
-foreach ($hash in $licenseTexts.Keys) {
+$sortedLicenseHashes = [string[]]@($licenseTexts.Keys)
+[Array]::Sort($sortedLicenseHashes, [StringComparer]::Ordinal)
+foreach ($hash in $sortedLicenseHashes) {
     $index++
     $document = $licenseTexts[$hash]
     [void]$buffer.AppendLine(('=' * 78))
