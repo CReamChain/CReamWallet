@@ -252,7 +252,7 @@ version = "1.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "76a5cf9d05ffa9c878c447b33b069605e890ebcd36d2761f86367873c2ecaa7f"
 dependencies = [
- "windows-sys 0.101.0",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -263,7 +263,7 @@ checksum = "2c2d00c1b2d84cef823d89d4da02ad8ff1e76c969e029da990b40f16dc834221"
 dependencies = [
  "anstyle",
  "once_cell_polyfill",
- "windows-sys 0.101.0",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -1084,7 +1084,7 @@ dependencies = [
 
 [[package]]
 name = "creamchain-wallet"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argon2",
  "chacha20poly1305",
@@ -1102,8 +1102,8 @@ dependencies = [
 
 [[package]]
 name = "creamchain_cli"
-version = "0.1.1"
-source = "git+https://github.com/CReamChain/CReamChainCLI.git?rev=c655f3a05b3342f7654d3fa40c58159c408c9300#c655f3a05b3342f7654d3fa40c58159c408c9300"
+version = "0.1.2"
+source = "git+https://github.com/CReamChain/CReamChainCLI.git?rev=a39e71bd1fce48514f59a46c23cc5b9f64ce1e89#a39e71bd1fce48514f59a46c23cc5b9f64ce1e89"
 dependencies = [
  "clap",
  "ed25519-dalek",
