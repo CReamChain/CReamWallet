@@ -1,0 +1,7 @@
+CReamWallet source code and bundled application artwork, including `assets/CReamWallet.ico`, are distributed under GNU GPL-3.0-only; see LICENSE. The icon was created by the project owner in Blender and is included as supplied. No separate author or publisher metadata is embedded.
+
+CReamWallet depends on CReamChainCLI as a pinned Git revision. CReamChainCLI is a separately maintained project licensed under MIT. Its complete license text is included in THIRD-PARTY-LICENSES.txt.
+
+THIRD-PARTY-LICENSES.txt is generated from Cargo.lock and the Windows-target dependency graph. It records dependency license expressions and includes standalone license/notice files found in the resolved packages. Keep it with binary distributions. Packages without a standalone license file are identified by their Cargo license expression and upstream link.
+
+The GNU GPL licensing guide lists the Expat/MIT license as GPL-compatible. This notice documents the dependency licenses selected for this release; it is not legal advice. Check package-specific terms and notices before redistribution.

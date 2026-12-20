@@ -1,0 +1,226 @@
+import { Button, HorizontalBox, LineEdit, TextEdit, VerticalBox } from "std-widgets.slint";
+
+export component AppWindow inherits Window {
+    title: "CReamWallet";
+    icon: @image-url("../assets/CReamWallet.png");
+    preferred-width: 760px;
+    preferred-height: 480px;
+    min-width: 420px;
+    min-height: 360px;
+
+    in property <bool> loading;
+    in property <string> result;
+    in property <string> update-error;
+    in property <bool> blocks-mode;
+    in property <bool> can-advance;
+    callback refresh();
+    callback show-blocks();
+    callback show-status();
+    callback next-page();
+    in-out property <bool> account-mode;
+    in property <bool> account-supported;
+    in property <bool> account-profile-ready;
+    in property <bool> account-session-ready;
+    in property <bool> account-present;
+    in property <bool> account-unlocked;
+    in property <bool> account-busy;
+    in property <string> account-address;
+    in property <string> recovery-address;
+    in property <string> account-error;
+    in property <string> account-notice;
+    callback show-account();
+    callback create-account();
+    callback unlock-account();
+    callback lock-account();
+    callback export-account();
+    callback recover-account();
+    callback confirm-recovery();
+
+    in-out property <bool> activity-mode;
+    in-out property <bool> licenses-mode;
+    in property <string> license-text;
+    callback show-licenses();
+    callback select-license(string);
+    in property <bool> activity-loading;
+    in property <string> activity-summary;
+    in property <string> activity-history;
+    in property <string> activity-error;
+    in property <bool> activity-has-previous;
+    in property <bool> activity-has-next;
+    in property <bool> transfer-ready;
+    in property <bool> transfer-retryable;
+    in property <bool> transfer-sending;
+    in property <string> transfer-preview;
+    in property <string> transfer-status;
+    in property <string> transfer-error;
+    callback refresh-activity();
+    callback activity-page(bool);
+    callback review-transfer(string, string);
+    callback cancel-transfer();
+    callback confirm-transfer();
+    callback retry-transfer();
+
+    if root.licenses-mode : VerticalBox {
+        padding: 20px;
+        spacing: 8px;
+        Text { text: "Open-source licenses"; font-size: 24px; }
+        HorizontalBox {
+            Button { text: "Wallet and icon"; clicked => { root.select-license("wallet"); } }
+            Button { text: "Notices"; clicked => { root.select-license("notice"); } }
+            Button { text: "All dependencies"; clicked => { root.select-license("third-party"); } }
+            Button { text: "Back"; clicked => { root.licenses-mode = false; } }
+        }
+        TextEdit { text: root.license-text; read-only: true; vertical-stretch: 1; }
+    }
+
+    if root.account-mode && !root.activity-mode && !root.licenses-mode : VerticalBox {
+        padding: 24px;
+        spacing: 12px;
+        Text { text: "Local account"; font-size: 28px; }
+        HorizontalBox {
+            Button { text: "Back to devnet"; clicked => { root.account-mode = false; } }
+            if root.account-address != "" : Button {
+                text: "Balance and transfers";
+                clicked => { root.activity-mode = true; root.refresh-activity(); }
+            }
+            Button { text: "Licenses"; clicked => { root.show-licenses(); } }
+            Button { text: "Close"; clicked => { root.close(); } }
+        }
+        Text {
+            text: root.account-present ? (root.account-unlocked ? "Unlocked" : "Locked") : "No account in this profile";
+        }
+        if root.account-address != "" : TextEdit {
+            text: root.account-address;
+            read-only: true;
+            vertical-stretch: 1;
+        }
+        HorizontalBox {
+            if !root.account-present : Button {
+                text: "Create account";
+                enabled: root.account-profile-ready && !root.account-busy && root.recovery-address == "";
+                clicked => { root.create-account(); }
+            }
+            if !root.account-present : Button {
+                text: "Recover backup";
+                enabled: root.account-profile-ready && root.account-session-ready && !root.account-busy && root.recovery-address == "";
+                clicked => { root.recover-account(); }
+            }
+            if root.account-present && !root.account-unlocked : Button {
+                text: "Unlock";
+                enabled: root.account-session-ready && !root.account-busy;
+                clicked => { root.unlock-account(); }
+            }
+            if root.account-unlocked : Button { text: "Lock"; clicked => { root.lock-account(); } }
+            if root.account-unlocked : Button {
+                text: "Export backup";
+                enabled: !root.account-busy;
+                clicked => { root.export-account(); }
+            }
+        }
+        if root.account-busy : Text { text: "Processing encrypted backup…"; }
+        if root.account-error != "" : Text { text: root.account-error; wrap: word-wrap; }
+        if root.account-notice != "" : Text { text: root.account-notice; wrap: word-wrap; }
+        if root.recovery-address != "" : Text { text: "Confirm the recovered address before saving."; }
+        if root.recovery-address != "" : TextEdit {
+            text: root.recovery-address;
+            read-only: true;
+            vertical-stretch: 1;
+        }
+        if root.recovery-address != "" : HorizontalBox {
+            Button { text: "Save recovered account"; clicked => { root.confirm-recovery(); } }
+            Button { text: "Cancel recovery"; clicked => { root.lock-account(); } }
+        }
+    }
+
+    if root.account-mode && root.activity-mode && !root.licenses-mode : VerticalBox {
+        padding: 20px;
+        spacing: 8px;
+        Text { text: "Balance and transfers"; font-size: 24px; }
+        HorizontalBox {
+            Button { text: "Back to account"; clicked => { root.cancel-transfer(); root.activity-mode = false; } }
+            Button { text: root.activity-loading ? "Refreshing…" : "Refresh";
+                enabled: !root.activity-loading && !root.transfer-sending;
+                clicked => { root.refresh-activity(); } }
+            if root.account-unlocked : Button { text: "Lock"; clicked => { root.lock-account(); } }
+        }
+        Text { text: root.activity-summary; }
+        if root.activity-error != "" : Text { text: root.activity-error; wrap: word-wrap; }
+        if root.transfer-status != "" : Text { text: root.transfer-status; wrap: word-wrap; }
+        if root.transfer-error != "" : Text { text: root.transfer-error; wrap: word-wrap; }
+        if root.transfer-retryable : Button { text: "Retry saved transfer";
+            enabled: !root.activity-loading && !root.transfer-sending && root.activity-error == "";
+            clicked => { root.retry-transfer(); } }
+        if root.transfer-preview == "" && root.transfer-ready && root.account-unlocked : HorizontalBox {
+            recipient := LineEdit { placeholder-text: "Recipient address"; horizontal-stretch: 2; }
+            amount := LineEdit { placeholder-text: "Smallest units"; }
+            Button { text: "Review transfer"; enabled: !root.activity-loading && !root.transfer-sending && root.activity-error == "";
+                clicked => { root.review-transfer(recipient.text, amount.text); } }
+        }
+        if root.transfer-preview != "" : VerticalBox {
+            Text { text: root.transfer-preview; wrap: word-wrap; }
+            HorizontalBox {
+                Button { text: "Sign and send";
+                    enabled: root.account-unlocked && root.transfer-ready && !root.activity-loading && !root.transfer-sending && root.activity-error == "";
+                    clicked => { root.confirm-transfer(); } }
+                Button { text: "Cancel"; clicked => { root.cancel-transfer(); } }
+            }
+        }
+        if root.transfer-sending : Text { text: "Submitting transfer…"; }
+        HorizontalBox {
+            Button { text: "Previous history"; enabled: root.activity-has-previous; clicked => { root.activity-page(false); } }
+            Button { text: "Next history"; enabled: root.activity-has-next; clicked => { root.activity-page(true); } }
+        }
+        TextEdit { text: root.activity-history; read-only: true; vertical-stretch: 1; }
+    }
+
+    if !root.account-mode && !root.licenses-mode : VerticalBox {
+        padding: 24px;
+        spacing: 12px;
+
+        Text {
+            text: root.blocks-mode ? "Chain blocks" : "Node status";
+            font-size: 28px;
+        }
+
+        Text { text: "Local Docker devnet"; }
+
+        HorizontalBox {
+            spacing: 8px;
+            Button {
+                text: root.loading ? "Connecting…" : "Refresh";
+                enabled: !root.loading;
+                clicked => { root.refresh(); }
+            }
+            Button {
+                text: root.blocks-mode ? "Node status" : "View blocks";
+                enabled: !root.loading;
+                clicked => {
+                    if root.blocks-mode { root.show-status(); }
+                    else { root.show-blocks(); }
+                }
+            }
+            if root.blocks-mode : Button {
+                text: "Next page";
+                enabled: !root.loading && root.can-advance;
+                clicked => { root.next-page(); }
+            }
+            if root.account-supported : Button { text: "Account"; clicked => { root.show-account(); } }
+            Button { text: "Licenses"; clicked => { root.show-licenses(); } }
+            Button {
+                text: "Close";
+                clicked => { root.close(); }
+            }
+        }
+
+        if root.update-error != "" : Text {
+            text: root.update-error;
+            wrap: word-wrap;
+        }
+
+        TextEdit {
+            vertical-stretch: 1;
+            read-only: true;
+            text: root.result;
+        }
+    }
+}
